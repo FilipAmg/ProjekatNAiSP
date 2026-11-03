@@ -19,9 +19,10 @@ func trailingZeroBits(value uint64) int {
 }
 
 type HLL struct {
-	m   uint64
-	p   uint8
-	reg []uint8
+	m    uint64
+	p    uint8
+	reg  []uint8
+	hash HashWithSeed
 }
 
 func (hll *HLL) Estimate() float64 {
