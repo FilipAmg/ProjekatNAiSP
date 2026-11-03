@@ -6,31 +6,25 @@ import (
 )
 
 func main() {
-	cms := NewCountMinSketch(0.01, 0.01)
-	for i := 0; i < 5; i++ {
-		cms.Add([]byte("jabuka"))
-	}
-	for i := 0; i < 2; i++ {
-		cms.Add([]byte("kruska"))
-	}
-
-	err := os.WriteFile("cms.bin", cms.Serialize(), 0644)
+	hll, err := NewHLL(10) // m = 1024 registara
 	if err != nil {
 		panic(err)
 	}
 
-	data, err := os.ReadFile("cms.bin")
+	for i := 0; i < 10000; i++ {
+		hll.Add([]byte(fmt.Sprintf("element-%d", i)))
+	}
+	// duplikati ne smeju da menjaju procenu
+	for i := 0; i < 10000; i++ {
+		hll.Add([]byte(fmt.Sprintf("element-%d", i)))
+	}
+	fmt.Println("procena:", hll.Estimate()) // oko 10000
+
+	os.WriteFile("hll.bin", hll.Serialize(), 0644)
+	data, _ := os.ReadFile("hll.bin")
+	hll2, err := DeserializeHLL(data)
 	if err != nil {
 		panic(err)
 	}
-
-	cms2, err := DeserializeCountMinSketch(data)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println("m:", cms2.m, "k:", cms2.k)
-	fmt.Println(cms2.Estimate([]byte("jabuka"))) // 5
-	fmt.Println(cms2.Estimate([]byte("kruska"))) // 2
-	fmt.Println(cms2.Estimate([]byte("sljiva"))) // 0 (skoro sigurno)
+	fmt.Println("posle ucitavanja:", hll2.Estimate()) // ista vrednost
 }
