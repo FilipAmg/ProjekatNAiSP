@@ -1,0 +1,6 @@
+{
+  "block_size_kb": 8,
+  "memtable_type": "hashmap",
+  "memtable_max_elements": 500,
+  "compaction_algorithm": "leveled"
+}
